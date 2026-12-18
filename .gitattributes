@@ -1,0 +1,6 @@
+# Keep supplied documents binary, including PDFs without early NUL bytes.
+*.pdf binary
+*.docx binary
+
+# Preserve the original reference CSV byte for byte, including CRLF endings.
+Dataset/ground_truth/ground_truth_mapped.csv -text whitespace=cr-at-eol
