@@ -44,7 +44,7 @@ Upload to a private GitHub repository:
 technical choices, scope delivered and limitations.
 • Check results: sample of questions and answers, and the before/after comparison of the
 improvement.
-Grant repository access to albertoscaravelli@datapizza.tech.
+Grant repository access to the GitHub account [albertoscaravelli-datapizza](https://github.com/albertoscaravelli-datapizza).
 Deliverable 2 — CSV file with the answers
 The prototype must generate a CSV file that associates with each question tackled the set of
 answers produced, in the format specified in the README of the materials repository. The file must
