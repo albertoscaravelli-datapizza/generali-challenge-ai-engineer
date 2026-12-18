@@ -1,39 +1,41 @@
-# Challenge AI Engineer Generali
+# Generali — AI Engineer challenge materials
 
-Versione di lavoro Generali per revisione interna. Il caso di studio usa nomi fittizi e non rappresenta indicazioni alimentari o normative reali.
+Build a GenAI prototype that answers natural-language questions using a document collection about fictional restaurants, dishes, ingredients, cooking techniques and certification requirements. The prototype must identify the dishes that satisfy each question's constraints.
 
-## Obiettivo
-
-Realizza un prototipo GenAI capace di rispondere a domande in linguaggio naturale su una raccolta di documenti. Il caso di studio riguarda ristoranti, piatti, ingredienti, tecniche di preparazione e requisiti di certificazione in un dominio fittizio.
-
-Il prototipo deve recuperare le informazioni pertinenti e restituire l'insieme dei piatti che soddisfa ciascuna domanda. Puoi scegliere l'architettura che ritieni adatta, spiegandone motivazioni, compromessi e limiti. Documenta un miglioramento della soluzione e come ne hai controllato l'effetto rispetto alla versione iniziale.
-
-La finestra prevista per la prova è di quattro ore, secondo il formato del pilota. Istruzioni di accesso, orari, strumenti disponibili e modalità di consegna devono essere confermati nella comunicazione ufficiale.
+Read [the challenge instructions](CHALLENGE.md) for the tasks, required deliverables, use of Claude Code and submission procedure. The expected effort is four hours; the deadline is specified in the email accompanying the challenge. The supplied documents describe a fictional domain and are not real food or regulatory guidance.
 
 ## Setup
 
-Il progetto richiede Python 3.9 o successivo. Puoi installare le dipendenze con `uv sync` e usare `uv run python src/evaluation.py --submission percorso/risposte.csv`. Non sono richieste chiavi API per calcolare la metrica sulle risposte già prodotte.
+Python 3.9 or later is required. Install dependencies with `uv sync`. To calculate the metric for an existing submission:
 
-## Materiali disponibili
+```bash
+uv run python src/evaluation.py --submission path/to/answers.csv
+```
 
-- [Dataset/domande.csv](Dataset/domande.csv): 100 domande, raggruppate per difficoltà. Il loro ID è la posizione originale, a partire da 1; non modificare l'ordine dei record di riferimento.
-- [Menu](Dataset/knowledge_base/menu/): 30 documenti PDF, con descrizioni, piatti, ingredienti e tecniche. Il mapping distribuito contiene 287 nomi di piatti associati a ID univoci; non assumere un totale di 300 piatti distinti.
-- [Manuale di Cucina](Dataset/knowledge_base/misc/Manuale%20di%20Cucina.pdf): tecniche, certificazioni e ordini professionali.
-- [Codice Galattico](Dataset/knowledge_base/codice_galattico/Codice%20Galattico.pdf): regole e vincoli quantitativi del dominio fittizio.
-- [Distanze.csv](Dataset/knowledge_base/misc/Distanze.csv): matrice delle distanze tra le località del dominio.
-- [Blog post](Dataset/knowledge_base/blogpost/): informazioni supplementari in HTML.
-- [Mapping dei piatti](Dataset/ground_truth/dish_mapping.json): associa i nomi agli ID da usare nel CSV di risposta.
-- [Risposte di riferimento](Dataset/ground_truth/ground_truth_mapped.csv): utilizzabili per valutare il prototipo, separatamente dal processo di generazione.
+No API key is required to calculate this metric. Use Claude Code, provided by Generali, for development assistance and as the prototype's answer-generation engine, invoking its CLI from your code as specified in the challenge.
 
-## Perimetro e difficoltà
+## Supplied materials
 
-Le 48 domande Easy richiedono soprattutto informazioni su ingredienti e tecniche presenti nei menu. Le 28 Medium aggiungono località e licenze. Le 18 Hard richiedono relazioni tra più fonti, per esempio distanze, tecniche e livelli di certificazione. Le 6 Impossible richiedono dettagli e vincoli più articolati nei documenti normativi e negli articoli.
+- [Questions](Dataset/domande.csv): 100 questions grouped by difficulty. Each question's ID is its original position, starting at 1. Do not reorder the reference records.
+- [Menus](Dataset/knowledge_base/menu/): 30 PDFs describing dishes, ingredients and techniques. The mapping contains 287 distinct dish names and IDs; do not assume there are 300 distinct dishes.
+- [Cooking Manual](Dataset/knowledge_base/misc/Manuale%20di%20Cucina.pdf): techniques, certifications and professional orders.
+- [Galactic Code](Dataset/knowledge_base/codice_galattico/Codice%20Galattico.pdf): domain rules and quantitative constraints.
+- [Distances](Dataset/knowledge_base/misc/Distanze.csv): distance matrix between locations.
+- [Blog posts](Dataset/knowledge_base/blogpost/): supplementary HTML documents.
+- [Dish mapping](Dataset/ground_truth/dish_mapping.json): maps dish names to the IDs required in the output CSV.
+- [Reference answers](Dataset/ground_truth/ground_truth_mapped.csv): for evaluation only, kept separate from answer generation.
 
-Una soluzione corretta sulle domande Easy è già un risultato utile. Dichiara il perimetro affrontato e usa il tempo per verificare e migliorare la soluzione. Non sono richieste architetture complesse per il solo fatto di adottarle.
+The dataset retains its original language, filenames, column names and identifiers. The [location diagram](Dataset/knowledge_base/misc/schema_localita.svg) represents the distance matrix; it is not a geographical or to-scale map.
 
-## Risposte ed evaluation
+## Scope and difficulty
 
-Produci un CSV con colonne `row_id` e `result`. `row_id` identifica la domanda nella numerazione originale 1–100. `result` contiene gli ID dei piatti restituiti, separati da virgola. Il mapping può contenere anche il valore 0: è un ID valido.
+The 48 Easy questions mainly concern ingredients and techniques in the menus. The 28 Medium questions add locations and licences. The 18 Hard questions require links between sources, such as distances, techniques and certification levels. The 6 Impossible questions require more detailed constraints in the regulatory documents and articles.
+
+A correct solution for Easy questions is already useful. State the questions you tackle and use your time to verify and improve the prototype. Complex architecture is not a goal in itself. Implement an improvement addressing a concrete limitation and compare both versions on the same questions, using verifiable examples.
+
+## Answer format and evaluation
+
+Generate a CSV with the columns `row_id` and `result`. `row_id` is the original question number from 1 to 100. `result` contains comma-separated dish IDs. ID 0 is valid.
 
 ```csv
 row_id,result
@@ -41,31 +43,30 @@ row_id,result
 2,"12"
 ```
 
-Questi valori illustrano soltanto il formato e non sono risposte alle prime due domande del dataset. Il file finale deve includere tutti gli ID domanda. Per una domanda non affrontata usa una cella `result` vuota: viene valutata come insieme vuoto e vale zero quando la risposta attesa non è vuota. Il report deve distinguere la copertura dichiarata dalla correttezza sul campione affrontato.
+These values illustrate the format only; they are not the answers to the first two questions. The final file must include every question ID. For questions you have not tackled, leave `result` empty. An empty cell is evaluated as an empty set and scores zero when the expected answer is not empty. Distinguish declared coverage from correctness on the attempted sample.
 
-La Jaccard Similarity confronta l'insieme degli ID restituiti con quello degli ID attesi per ciascuna domanda. Lo score è la media sulle domande moltiplicata per 100. Le risposte vengono associate tramite `row_id`; l'ordine del CSV consegnato non influisce sul confronto.
+Jaccard similarity compares the returned and expected sets of dish IDs for each question. The score is the mean across questions, multiplied by 100. Answers are matched by `row_id`, so row order in the submitted CSV does not affect the comparison.
 
 ```bash
-python src/evaluation.py --submission percorso/risposte.csv
+python src/evaluation.py --submission path/to/answers.csv
 ```
 
-Il percorso predefinito della soluzione viene risolto rispetto al progetto, anche avviando il comando da un'altra directory. Per un riferimento diverso si può usare `--solution percorso/riferimento.csv`.
+The default reference file is resolved relative to this project, even when the command is run from another directory. To use another reference, pass `--solution path/to/reference.csv`.
 
-Il file di riferimento contiene le etichette Public e Private, ma tutte le risposte sono disponibili nel pacchetto. Queste etichette non costituiscono un insieme di test segreto. Non usare le risposte attese per generare gli output: devono restare separate dalla pipeline GenAI. Il mapping dei nomi agli ID serve soltanto a codificare i risultati individuati.
+The reference file includes Public and Private labels, but all reference answers are distributed in this package. These labels do not identify a hidden test set. Do not use reference answers to generate outputs: keep them outside the GenAI generation pipeline. Use the dish mapping only to encode the results your prototype identifies.
 
-Jaccard misura la correttezza delle risposte e non coincide con il voto complessivo della prova. Il report deve dichiarare campione, copertura, condizioni di confronto, eventuali errori e limiti verificati.
+Jaccard measures answer correctness, not the overall challenge grade. Document the sample, coverage, comparison conditions, errors and observed limitations.
 
-## Deliverable
+## Deliverables
 
-1. Codice sorgente con dipendenze, configurazione e istruzioni riproducibili per ingestione e interrogazione. Non includere credenziali reali.
-2. CSV delle risposte prodotte, con indicazione della versione o del commit corrispondente.
-3. README sulle scelte, sul perimetro affrontato e sui limiti; risultati del confronto tra versione iniziale e miglioramento, nei limiti verificati.
-4. Documento `USO_AI.md`: strumenti utilizzati, attività delegate, almeno un esempio concreto di suggerimento accettato, modificato o scartato e controlli effettuati. Se non hai utilizzato assistenti AI, dichiaralo. Distingui l'assistente di sviluppo dai modelli integrati nella soluzione. La chat completa non è obbligatoria.
+Follow [the challenge instructions](CHALLENGE.md). Submit:
 
-Il valutatore esaminerà il codice e gli artefatti consegnati senza dover rieseguire la soluzione per ottenere le risposte. Rendi riconoscibile ciò che hai realmente eseguito e ciò che rimane un'ipotesi o un'estensione futura.
+1. A private GitHub project repository containing source code, dependencies, Dockerfile and Docker Compose if needed, a README, check results and the before/after comparison.
+2. The answer CSV generated by your code, attached to the submission email.
+3. An AI usage document in PDF, Word or Markdown, attached to the submission email. Describe tools and activities, contributions and decisions, checks and limitations. Distinguish the development assistant from the model invoked by your prototype. Conversation excerpts are optional.
 
-## Valutazione della prova
+Reply to the challenge email with the repository link and final commit or tag, and grant access as specified in the instructions. Never include real credentials. Make clear which checks you actually ran and which claims remain hypotheses or proposed extensions.
 
-La struttura di riferimento prevede sei categorie: esecuzione della consegna, qualità tecnica, codice ed evolvibilità, robustezza, validazione e uso consapevole dell'AI. I descrittori e le regole definitive saranno quelli approvati e associati alla prova nel portale. Il confronto quantitativo delle risposte supporta la valutazione tecnica; non determina automaticamente un esito sulla persona.
+## Assessment
 
-Lo schema [Distanze tra località](Dataset/knowledge_base/misc/schema_localita.svg) rappresenta la stessa matrice del CSV e non una mappa geografica o in scala.
+The six assessment categories cover execution of the task, technical quality, code and evolvability, robustness, validation and informed use of AI. The approved role-specific descriptors govern the assessment. Quantitative answer metrics support technical review; they do not automatically determine an outcome about a person.

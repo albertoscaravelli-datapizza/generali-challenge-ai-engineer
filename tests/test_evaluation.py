@@ -50,8 +50,8 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(score(self.reference, self.correct, "row_id"), 50)
 
     def test_cli_default_reference_works_outside_project_directory(self):
-        # La ground truth viene usata soltanto per verificare il calcolatore,
-        # senza coinvolgere generazione, agenti o provider esterni.
+        # Ground truth is used only to verify the calculator,
+        # without involving generation, agents or external providers.
         with tempfile.TemporaryDirectory() as directory:
             reference = pd.read_csv(ROOT / "Dataset/ground_truth/ground_truth_mapped.csv", dtype=str)
             submission = Path(directory) / "answers.csv"

@@ -11,19 +11,19 @@ from metrics.jaccard_similarity import score
 @click.command()
 @click.option("--submission", required=True,
               type=click.Path(exists=True, dir_okay=False, readable=True, path_type=Path),
-              help="CSV delle risposte da confrontare.")
+              help="Answer CSV to compare.")
 @click.option("--row-id-column", default="row_id", show_default=True,
-              help="Colonna usata per associare le risposte alle domande.")
+              help="Column used to match answers to questions.")
 @click.option("--solution", default=None,
               type=click.Path(exists=True, dir_okay=False, readable=True, path_type=Path),
-              help="CSV di riferimento. Default: Dataset/ground_truth/ground_truth_mapped.csv.")
+              help="Reference CSV. Default: Dataset/ground_truth/ground_truth_mapped.csv.")
 def main(submission: Path, row_id_column: str, solution: Optional[Path]) -> None:
-    """Confronta le risposte consegnate senza eseguire la soluzione GenAI."""
+    """Compare submitted answers without executing the GenAI solution."""
     solution_path = solution or (
         Path(__file__).resolve().parents[1] / "Dataset" / "ground_truth" / "ground_truth_mapped.csv"
     )
     try:
-        # Evita di perdere zeri iniziali o interpretare stringhe vuote come numeri.
+        # Preserve leading zeroes and avoid interpreting empty strings as numbers.
         solution_df = pd.read_csv(solution_path, dtype=str, keep_default_na=False)
         submission_df = pd.read_csv(submission, dtype=str, keep_default_na=False)
         value = score(solution_df, submission_df, row_id_column)

@@ -1,4 +1,4 @@
-"""Jaccard medio (0–100), con allineamento esplicito per ID della domanda."""
+"""Mean Jaccard score (0–100), explicitly aligned by question ID."""
 
 import math
 import numbers
@@ -11,50 +11,50 @@ def _dish_ids(value):
     if pd.isna(value) or value == "":
         return set()
     if isinstance(value, bool):
-        raise ValueError("Gli ID dei piatti devono essere interi non negativi")
+        raise ValueError("Dish IDs must be non-negative integers")
     if isinstance(value, numbers.Real):
         if not math.isfinite(value) or value < 0 or int(value) != value:
-            raise ValueError("Gli ID dei piatti devono essere interi non negativi")
+            raise ValueError("Dish IDs must be non-negative integers")
         return {int(value)}
     tokens = str(value).split(",")
     if not all(re.fullmatch(r"[0-9]+", token.strip()) for token in tokens):
-        raise ValueError(f"Lista di ID dei piatti non valida: {value!r}")
+        raise ValueError(f"Invalid dish ID list: {value!r}")
     return {int(token.strip()) for token in tokens}
 
 
 def _indexed(frame, row_id_column_name, label):
     if row_id_column_name not in frame.columns or "result" not in frame.columns:
-        raise ValueError(f"{label}: colonne richieste {row_id_column_name!r} e 'result'")
+        raise ValueError(f"{label}: required columns {row_id_column_name!r} and 'result'")
     permitted = {row_id_column_name, "result"}
     if label == "solution":
         permitted.add("Usage")
     if set(frame.columns) - permitted:
-        raise ValueError(f"{label}: colonne non previste")
+        raise ValueError(f"{label}: unexpected columns")
     ids = frame[row_id_column_name]
     if ids.isna().any() or ids.astype(str).str.strip().eq("").any():
-        raise ValueError(f"{label}: ID domanda mancante")
-    # Il dtype può differire tra CSV caricati con pandas e DataFrame già in memoria.
+        raise ValueError(f"{label}: missing question ID")
+    # The dtype may differ between CSVs loaded with pandas and in-memory DataFrames.
     keys = ids.map(str).str.strip()
     if keys.duplicated().any():
-        raise ValueError(f"{label}: ID domanda duplicato")
+        raise ValueError(f"{label}: duplicate question ID")
     result = frame[["result"]].copy()
     result.index = keys
     return result
 
 
 def compare_answers(solution: pd.DataFrame, submission: pd.DataFrame, row_id_column_name: str) -> list:
-    """Restituisce il confronto per domanda, senza modificare gli input.
+    """Return per-question comparisons without modifying the inputs.
 
-    Entrambi i DataFrame devono contenere lo stesso insieme, non vuoto, di ID
-    domanda univoci. L'ordine è irrilevante. Le risposte vuote restano ammesse dal
-    motore come astensione, secondo la convenzione descritta nella traccia.
+    Both DataFrames must contain the same non-empty set of unique question
+    IDs. Order does not matter. Empty answers are allowed as abstentions,
+    following the convention described in the challenge instructions.
     """
     expected = _indexed(solution, row_id_column_name, "solution")
     actual = _indexed(submission, row_id_column_name, "submission")
     if expected.empty:
-        raise ValueError("La soluzione di riferimento è vuota")
+        raise ValueError("The reference solution is empty")
     if set(expected.index) != set(actual.index):
-        raise ValueError("Gli ID domanda della submission non corrispondono alla soluzione")
+        raise ValueError("Submission question IDs do not match the reference solution")
     actual = actual.reindex(expected.index)
     comparisons = []
     for row_id in expected.index:
@@ -73,6 +73,6 @@ def compare_answers(solution: pd.DataFrame, submission: pd.DataFrame, row_id_col
 
 
 def score(solution: pd.DataFrame, submission: pd.DataFrame, row_id_column_name: str) -> float:
-    """Jaccard medio 0–100: stessa metrica del confronto per domanda."""
+    """Mean Jaccard score 0–100, using the per-question comparison metric."""
     comparisons = compare_answers(solution, submission, row_id_column_name)
     return sum(row["jaccard"] for row in comparisons) / len(comparisons) * 100
